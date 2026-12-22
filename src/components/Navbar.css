@@ -1,0 +1,132 @@
+.bb-navbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  height: var(--nav-height);
+  background-color: rgba(250, 246, 240, 0.94);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--color-beige-border);
+  box-shadow: var(--shadow-nav);
+}
+
+.bb-navbar__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  height: 100%;
+}
+
+.bb-navbar__brand {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.bb-navbar__nav {
+  display: flex;
+  align-items: center;
+  gap: clamp(1rem, 3vw, 2.25rem);
+}
+
+.bb-navbar__link {
+  position: relative;
+  padding-block: 0.35rem;
+  font-size: 0.92rem;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  color: var(--color-roast);
+  transition: color var(--transition-fast);
+}
+
+.bb-navbar__link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1.5px;
+  background-color: var(--color-caramel);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform var(--transition-fast);
+}
+
+.bb-navbar__link:hover,
+.bb-navbar__link--active {
+  color: var(--color-espresso);
+}
+
+.bb-navbar__link--active {
+  font-weight: 600;
+}
+
+.bb-navbar__link:hover::after,
+.bb-navbar__link--active::after {
+  transform: scaleX(1);
+}
+
+.bb-navbar__status {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  min-width: 96px;
+}
+
+.bb-navbar__guest-note {
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .bb-navbar {
+    height: auto;
+    padding-block: 0.7rem;
+  }
+
+  .bb-navbar__inner {
+    flex-wrap: wrap;
+    row-gap: 0.5rem;
+  }
+
+  .bb-navbar__status {
+    min-width: auto;
+    order: 2;
+  }
+
+  .bb-navbar__nav {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+    gap: 2rem;
+    padding-top: 0.45rem;
+    border-top: 1px solid var(--color-beige);
+  }
+
+  .bb-navbar__guest-note {
+    font-size: 0.72rem;
+  }
+}
+
+.bb-navbar__cart-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.bb-navbar__cart-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 21px;
+  height: 21px;
+  padding-inline: 5px;
+  border-radius: 50%;
+  background: var(--color-espresso);
+  color: var(--color-cream);
+  font-size: 0.72rem;
+  font-weight: 700;
+}

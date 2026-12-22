@@ -1,0 +1,10 @@
+.bb-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--color-cream);
+}
+
+.bb-shell__main {
+  flex: 1;
+}

@@ -1,0 +1,40 @@
+.bb-dietary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  flex-shrink: 0;
+}
+
+.bb-dietary__box {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 3px;
+  border: 1.5px solid currentColor;
+  background-color: var(--color-white);
+}
+
+.bb-dietary__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: currentColor;
+}
+
+.bb-dietary--veg {
+  color: var(--color-veg);
+}
+
+.bb-dietary--non-veg {
+  color: var(--color-non-veg);
+}
+
+.bb-dietary__label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
