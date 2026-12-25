@@ -1,12 +1,13 @@
-import type { ReactNode } from "react";
-import type { PageRoute } from "../types/menu";
-import { Footer } from "../components/Footer";
-import { Navbar } from "../components/Navbar";
-import "./MainLayout.css";
+import type { ReactNode } from 'react';
+import { Footer } from '../components/Footer';
+import { Navbar } from '../components/Navbar';
+import type { DiningTable, PageRoute } from '../types/models';
+import './MainLayout.css';
 
 interface MainLayoutProps {
   activeRoute: PageRoute;
-  tableNumber: string | null;
+  tableToken: string | null;
+  activeTable: DiningTable | null;
   onNavigate: (route: PageRoute) => void;
   children: ReactNode;
   cartCount: number;
@@ -14,7 +15,8 @@ interface MainLayoutProps {
 
 export function MainLayout({
   activeRoute,
-  tableNumber,
+  tableToken,
+  activeTable,
   onNavigate,
   cartCount,
   children,
@@ -23,12 +25,17 @@ export function MainLayout({
     <div className="bb-shell">
       <Navbar
         activeRoute={activeRoute}
-        tableNumber={tableNumber}
+        tableToken={tableToken}
+        activeTable={activeTable}
         onNavigate={onNavigate}
         cartCount={cartCount}
       />
       <main className="bb-shell__main">{children}</main>
-      <Footer tableNumber={tableNumber} onNavigate={onNavigate} />
+      <Footer
+        tableToken={tableToken}
+        activeTable={activeTable}
+        onNavigate={onNavigate}
+      />
     </div>
   );
 }

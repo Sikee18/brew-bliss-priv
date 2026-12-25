@@ -1,0 +1,124 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // --- Helper functions ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function userDoc() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid));
+    }
+
+    function hasRole(role) {
+      return isSignedIn() && (
+        request.auth.token.role == role ||
+        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+          userDoc().data.active == true &&
+          userDoc().data.role == role)
+      );
+    }
+
+    function isAdmin() {
+      return hasRole('admin');
+    }
+
+    function isStaff() {
+      return isAdmin() || hasRole('reception');
+    }
+
+    function isValidOrderStatus(status) {
+      return status in ['pending', 'accepted', 'preparing', 'ready', 'served', 'rejected'];
+    }
+
+    // --- Restaurant profile & branding (single restaurant per deployment) ---
+    match /restaurants/{restaurantId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // --- Staff user profiles ---
+    match /users/{uid} {
+      allow read: if isAdmin() || (isSignedIn() && request.auth.uid == uid);
+      allow create, update, delete: if isAdmin();
+    }
+
+    // --- Menu categories ---
+    match /categories/{categoryId} {
+      // Customers only read enabled categories; staff can read all.
+      allow read: if isStaff() || resource.data.enabled == true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // --- Menu items ---
+    match /menuItems/{itemId} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // --- Tables (QR tokens) ---
+    match /tables/{tableId} {
+      // Public queries must filter by active == true (used to resolve ?t=<token> QR codes).
+      // Staff can read all tables including inactive ones.
+      allow read: if isStaff() || resource.data.active == true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    // --- Orders ---
+    // SPARK (FREE PLAN) MODE:
+    // Customers can create a validated 'pending' order directly, but CANNOT list/read/modify orders.
+    // Reception & Admin staff can read and update order statuses.
+    // (When upgrading to Blaze + Cloud Functions, change `allow create` back to `if false;`!)
+    match /orders/{orderId} {
+      allow read: if isStaff();
+      allow create: if request.resource.data.status == 'pending'
+        && request.resource.data.items is list
+        && request.resource.data.items.size() > 0
+        && request.resource.data.items.size() <= 50
+        && request.resource.data.subtotal is number
+        && request.resource.data.subtotal >= 0
+        && request.resource.data.total is number
+        && request.resource.data.total >= 0
+        && request.resource.data.tableToken is string
+        && request.resource.data.tableToken.size() >= 4
+        && request.resource.data.trackingToken is string
+        && request.resource.data.trackingToken.size() >= 16
+        && request.resource.data.orderNumber is string;
+      allow update: if isStaff()
+        && isValidOrderStatus(request.resource.data.status)
+        && request.resource.data.items == resource.data.items
+        && request.resource.data.total == resource.data.total
+        && request.resource.data.subtotal == resource.data.subtotal
+        && request.resource.data.orderNumber == resource.data.orderNumber
+        && request.resource.data.tableToken == resource.data.tableToken;
+      allow delete: if isAdmin();
+    }
+
+    // --- Customer Order Tracking Mirror (Spark real-time tracking) ---
+    // Doc ID is the unguessable secret trackingToken.
+    // `get` is allowed only if you know the exact token; `list` is always blocked!
+    match /orderStatus/{trackingToken} {
+      allow get: if true;
+      allow list: if false;
+      allow create: if trackingToken.size() >= 16
+        && request.resource.data.trackingToken == trackingToken
+        && request.resource.data.status == 'pending'
+        && request.resource.data.items is list
+        && request.resource.data.items.size() > 0;
+      allow update: if isStaff()
+        && isValidOrderStatus(request.resource.data.status);
+      allow delete: if isAdmin();
+    }
+
+    // --- Internal counters (used when Blaze Cloud Functions are enabled) ---
+    match /counters/{counterId} {
+      allow read, write: if false;
+    }
+
+    // Deny everything else by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

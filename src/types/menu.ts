@@ -1,29 +1,21 @@
-export type DietaryType = "veg" | "non-veg";
+export type { DietaryType, PageRoute } from './models';
 
-export type PageRoute = "home" | "menu" | "cart";
+export type MenuCategoryId = string;
 
-export type MenuCategoryId =
-  | "espresso-coffee"
-  | "iced-blended"
-  | "tea-refreshers"
-  | "sandwiches-burgers"
-  | "pasta-pizza"
-  | "desserts";
+export interface MenuCategory {
+  id: MenuCategoryId;
+  title: string;
+  subtitle: string;
+}
 
 export interface MenuItem {
   id: string;
   name: string;
   description: string;
   price: number;
-  dietary: DietaryType;
+  dietary: 'veg' | 'non-veg';
   image: string;
   imageAlt: string;
   categoryId: MenuCategoryId;
   featured?: boolean;
-}
-
-export interface MenuCategory {
-  id: MenuCategoryId;
-  title: string;
-  subtitle: string;
 }

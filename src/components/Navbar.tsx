@@ -1,23 +1,28 @@
-import type { MouseEvent } from "react";
-import type { PageRoute } from "../types/menu";
-import { buildRouteUrl } from "../utils/table";
-import { BrandLogo } from "./BrandLogo";
-import { TableBadge } from "./TableBadge";
-import "./Navbar.css";
+import type { MouseEvent } from 'react';
+import { useRestaurant } from '../context/RestaurantContext';
+import type { DiningTable, PageRoute } from '../types/models';
+import { buildRouteUrl } from '../utils/table';
+import { BrandLogo } from './BrandLogo';
+import { TableBadge } from './TableBadge';
+import './Navbar.css';
 
 interface NavbarProps {
   activeRoute: PageRoute;
-  tableNumber: string | null;
+  tableToken: string | null;
+  activeTable: DiningTable | null;
   onNavigate: (route: PageRoute) => void;
   cartCount: number;
 }
 
 export function Navbar({
   activeRoute,
-  tableNumber,
+  tableToken,
+  activeTable,
   onNavigate,
   cartCount,
 }: NavbarProps) {
+  const { settings } = useRestaurant();
+
   const handleLinkClick = (
     event: MouseEvent<HTMLAnchorElement>,
     route: PageRoute,
@@ -40,45 +45,45 @@ export function Navbar({
     <header className="bb-navbar">
       <div className="bb-container bb-navbar__inner">
         <a
-          href={buildRouteUrl("home", tableNumber)}
+          href={buildRouteUrl('home', tableToken)}
           className="bb-navbar__brand"
-          onClick={(event) => handleLinkClick(event, "home")}
-          aria-label="Brew & Bliss Home"
+          onClick={(event) => handleLinkClick(event, 'home')}
+          aria-label={`${settings.name} Home`}
         >
           <BrandLogo tone="dark" />
         </a>
 
         <nav className="bb-navbar__nav" aria-label="Primary navigation">
           <a
-            href={buildRouteUrl("home", tableNumber)}
+            href={buildRouteUrl('home', tableToken)}
             className={`bb-navbar__link ${
-              activeRoute === "home" ? "bb-navbar__link--active" : ""
+              activeRoute === 'home' ? 'bb-navbar__link--active' : ''
             }`}
-            aria-current={activeRoute === "home" ? "page" : undefined}
-            onClick={(event) => handleLinkClick(event, "home")}
+            aria-current={activeRoute === 'home' ? 'page' : undefined}
+            onClick={(event) => handleLinkClick(event, 'home')}
           >
             Home
           </a>
 
           <a
-            href={buildRouteUrl("menu", tableNumber)}
+            href={buildRouteUrl('menu', tableToken)}
             className={`bb-navbar__link ${
-              activeRoute === "menu" ? "bb-navbar__link--active" : ""
+              activeRoute === 'menu' ? 'bb-navbar__link--active' : ''
             }`}
-            aria-current={activeRoute === "menu" ? "page" : undefined}
-            onClick={(event) => handleLinkClick(event, "menu")}
+            aria-current={activeRoute === 'menu' ? 'page' : undefined}
+            onClick={(event) => handleLinkClick(event, 'menu')}
           >
             Menu
           </a>
 
           <a
-            href={buildRouteUrl("cart", tableNumber)}
+            href={buildRouteUrl('cart', tableToken)}
             className={`bb-navbar__link bb-navbar__cart-link ${
-              activeRoute === "cart" ? "bb-navbar__link--active" : ""
+              activeRoute === 'cart' ? 'bb-navbar__link--active' : ''
             }`}
-            aria-current={activeRoute === "cart" ? "page" : undefined}
+            aria-current={activeRoute === 'cart' ? 'page' : undefined}
             aria-label={`Shopping cart, ${cartCount} items`}
-            onClick={(event) => handleLinkClick(event, "cart")}
+            onClick={(event) => handleLinkClick(event, 'cart')}
           >
             Cart
             <span className="bb-navbar__cart-count">{cartCount}</span>
@@ -86,8 +91,8 @@ export function Navbar({
         </nav>
 
         <div className="bb-navbar__status">
-          {tableNumber ? (
-            <TableBadge tableNumber={tableNumber} variant="compact" />
+          {activeTable ? (
+            <TableBadge tableNumber={activeTable.number} variant="compact" />
           ) : (
             <span className="bb-navbar__guest-note">General Menu</span>
           )}

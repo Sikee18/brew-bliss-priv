@@ -1,17 +1,31 @@
-import { useState } from "react";
-import { TableBadge } from "../components/TableBadge";
-import { useCart } from "../context/CartContext";
-import { formatInrPrice } from "../utils/table";
-import "./CartPage.css";
+import { useState } from 'react';
+import { TableBadge } from '../components/TableBadge';
+import { useCart } from '../context/CartContext';
+import { useRestaurant } from '../context/RestaurantContext';
+import { placeOrder } from '../services/dataService';
+import type { DiningTable, PageRoute } from '../types/models';
+import './CartPage.css';
 
 interface CartPageProps {
-  tableNumber: string | null;
+  tableToken: string | null;
+  activeTable: DiningTable | null;
+  tableError: string | null;
   onContinueShopping: () => void;
+  onOrderPlaced: (route: PageRoute, params: Record<string, string>) => void;
 }
 
-export function CartPage({ tableNumber, onContinueShopping }: CartPageProps) {
+export function CartPage({
+  tableToken,
+  activeTable,
+  tableError,
+  onContinueShopping,
+  onOrderPlaced,
+}: CartPageProps) {
+  const { settings, formatMoney } = useRestaurant();
   const {
     cartItems,
+    orderNotes,
+    setOrderNotes,
     increaseQuantity,
     decreaseQuantity,
     removeFromCart,
@@ -20,72 +34,71 @@ export function CartPage({ tableNumber, onContinueShopping }: CartPageProps) {
     clearCart,
   } = useCart();
 
-  const [orderPlaced, setOrderPlaced] = useState(false);
-  const [orderId, setOrderId] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  const handlePlaceOrder = () => {
-    if (cartItems.length === 0) return;
+  const taxRate = settings.taxRatePercent ?? 0;
+  const estimatedTax = Math.round(cartTotal * (taxRate / 100) * 100) / 100;
+  const estimatedTotal = Math.round((cartTotal + estimatedTax) * 100) / 100;
 
-    const newOrderId = `BB${Date.now().toString().slice(-8)}`;
+  const handlePlaceOrder = async () => {
+    if (cartItems.length === 0 || submitting) return;
+    setError(null);
 
-    setOrderId(newOrderId);
-    setOrderPlaced(true);
-    clearCart();
+    if (!activeTable || !tableToken) {
+      setError(
+        tableError ||
+          'Please scan the QR code on your table before placing an order so our staff know where to serve you.',
+      );
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const result = await placeOrder({
+        tableToken: activeTable.publicToken || tableToken,
+        items: cartItems.map((entry) => ({
+          menuItemId: entry.item.id,
+          quantity: entry.quantity,
+        })),
+        notes: orderNotes,
+      });
+
+      clearCart();
+      onOrderPlaced('order', {
+        id: result.orderId,
+        token: result.trackingToken,
+      });
+    } catch (err) {
+      const message =
+        err instanceof Error
+          ? err.message
+          : 'Unable to place your order right now. Please try again.';
+      setError(message);
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
     <div className="bb-cart-page">
       <section className="bb-cart-hero">
         <div className="bb-container">
-          {tableNumber && (
-            <TableBadge tableNumber={tableNumber} variant="banner" />
+          {activeTable && (
+            <TableBadge tableNumber={activeTable.number} variant="banner" />
           )}
-          <h1>{orderPlaced ? "Order Confirmation" : "Your Cart"}</h1>
+          <h1>Your Cart</h1>
           <p>
-            {orderPlaced
-              ? "Your coffee moment is getting ready!"
-              : "Review your selections before placing your order."}
+            Review your selections, add any special requests, and send your order to the kitchen.
           </p>
         </div>
       </section>
 
       <div className="bb-container bb-cart-content">
-        {orderPlaced ? (
-          <div className="bb-order-success">
-            <div className="bb-order-success__icon">✓</div>
-
-            <h2>Order Placed Successfully!</h2>
-
-            <p>Thank you for ordering with Brew & Bliss.</p>
-
-            <div className="bb-order-success__details">
-              <span>Order ID</span>
-              <strong>{orderId}</strong>
-
-              {tableNumber && (
-                <>
-                  <span>Table Number</span>
-                  <strong>{tableNumber}</strong>
-                </>
-              )}
-            </div>
-
-            <p>Your order has been received in this demo.</p>
-
-            <button
-              type="button"
-              onClick={() => {
-                setOrderPlaced(false);
-                onContinueShopping();
-              }}
-            >
-              Order More
-            </button>
-          </div>
-        ) : cartItems.length === 0 ? (
+        {cartItems.length === 0 ? (
           <div className="bb-cart-empty">
             <h2>Your cart is empty</h2>
-            <p>Looks like you haven't added anything yet.</p>
+            <p>Looks like you haven&apos;t added anything yet.</p>
             <button type="button" onClick={onContinueShopping}>
               Explore Menu
             </button>
@@ -97,13 +110,13 @@ export function CartPage({ tableNumber, onContinueShopping }: CartPageProps) {
                 <article className="bb-cart-item" key={item.id}>
                   <img
                     src={item.image}
-                    alt={item.imageAlt}
+                    alt={item.imageAlt || item.name}
                     className="bb-cart-item__image"
                   />
 
                   <div className="bb-cart-item__details">
                     <h2>{item.name}</h2>
-                    <p>{formatInrPrice(item.price)}</p>
+                    <p>{formatMoney(item.price)}</p>
 
                     <div className="bb-cart-item__actions">
                       <div className="bb-cart-quantity">
@@ -137,10 +150,49 @@ export function CartPage({ tableNumber, onContinueShopping }: CartPageProps) {
                   </div>
 
                   <strong className="bb-cart-item__subtotal">
-                    {formatInrPrice(item.price * quantity)}
+                    {formatMoney(item.price * quantity)}
                   </strong>
                 </article>
               ))}
+
+              <div
+                style={{
+                  marginTop: '1rem',
+                  padding: '1rem',
+                  background: 'var(--color-white)',
+                  borderRadius: 'var(--radius-md)',
+                  border: '1px solid var(--color-beige-border)',
+                }}
+              >
+                <label
+                  htmlFor="order-notes"
+                  style={{
+                    display: 'block',
+                    fontWeight: 600,
+                    fontSize: '0.9rem',
+                    marginBottom: '0.45rem',
+                  }}
+                >
+                  Order Notes (optional)
+                </label>
+                <textarea
+                  id="order-notes"
+                  rows={3}
+                  maxLength={500}
+                  placeholder="E.g. less sugar, oat milk, no ice, allergy info..."
+                  value={orderNotes}
+                  onChange={(e) => setOrderNotes(e.target.value)}
+                  style={{
+                    width: '100%',
+                    padding: '0.65rem 0.85rem',
+                    borderRadius: '8px',
+                    border: '1px solid var(--color-beige-border)',
+                    fontFamily: 'inherit',
+                    fontSize: '0.95rem',
+                    resize: 'vertical',
+                  }}
+                />
+              </div>
             </div>
 
             <aside className="bb-cart-summary">
@@ -151,18 +203,54 @@ export function CartPage({ tableNumber, onContinueShopping }: CartPageProps) {
                 <strong>{cartCount}</strong>
               </div>
 
-              <div className="bb-cart-summary__total">
+              <div>
                 <span>Subtotal</span>
-                <strong>{formatInrPrice(cartTotal)}</strong>
+                <strong>{formatMoney(cartTotal)}</strong>
               </div>
 
-              <p>
-                Taxes and other charges, if applicable, will be calculated
-                later.
+              {taxRate > 0 && (
+                <div>
+                  <span>Tax ({taxRate}%)</span>
+                  <strong>{formatMoney(estimatedTax)}</strong>
+                </div>
+              )}
+
+              <div className="bb-cart-summary__total">
+                <span>Estimated Total</span>
+                <strong>{formatMoney(estimatedTotal)}</strong>
+              </div>
+
+              {activeTable ? (
+                <p style={{ fontSize: '0.85rem', color: '#2e7d32', fontWeight: 600 }}>
+                  Ordering for {activeTable.name} (No account required)
+                </p>
+              ) : (
+                <p style={{ fontSize: '0.85rem', color: '#a14b00', fontWeight: 600 }}>
+                  No active table detected. Scan your table QR code to order.
+                </p>
+              )}
+
+              {error && (
+                <div className="qr-alert qr-alert--error" role="alert">
+                  {error}
+                </div>
+              )}
+
+              <p style={{ fontSize: '0.8rem', opacity: 0.8 }}>
+                Final prices and totals are verified securely when your order is placed.
               </p>
 
-              <button type="button" onClick={handlePlaceOrder}>
-                Place Order
+              <button
+                type="button"
+                disabled={submitting || !activeTable}
+                onClick={() => void handlePlaceOrder()}
+                style={
+                  submitting || !activeTable
+                    ? { opacity: 0.6, cursor: 'not-allowed' }
+                    : undefined
+                }
+              >
+                {submitting ? 'Placing Order...' : 'Place Order'}
               </button>
             </aside>
 

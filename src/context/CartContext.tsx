@@ -5,8 +5,8 @@ import {
   useMemo,
   useState,
   type ReactNode,
-} from "react";
-import type { MenuItem } from "../types/menu";
+} from 'react';
+import type { MenuItem } from '../types/models';
 
 export interface CartItem {
   item: MenuItem;
@@ -15,6 +15,8 @@ export interface CartItem {
 
 interface CartContextType {
   cartItems: CartItem[];
+  orderNotes: string;
+  setOrderNotes: (notes: string) => void;
   addToCart: (item: MenuItem) => void;
   increaseQuantity: (itemId: string) => void;
   decreaseQuantity: (itemId: string) => void;
@@ -24,83 +26,92 @@ interface CartContextType {
   cartTotal: number;
 }
 
+const CART_STORAGE_KEY = 'qr-restaurant-cart-v1';
+const NOTES_STORAGE_KEY = 'qr-restaurant-notes-v1';
+
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
 export function CartProvider({ children }: { children: ReactNode }) {
   const [cartItems, setCartItems] = useState<CartItem[]>(() => {
     try {
-      const savedCart = localStorage.getItem("brew-bliss-cart");
-      return savedCart ? (JSON.parse(savedCart) as CartItem[]) : [];
+      const saved = localStorage.getItem(CART_STORAGE_KEY);
+      return saved ? (JSON.parse(saved) as CartItem[]) : [];
     } catch {
       return [];
     }
   });
 
+  const [orderNotes, setOrderNotes] = useState<string>(() => {
+    try {
+      return localStorage.getItem(NOTES_STORAGE_KEY) || '';
+    } catch {
+      return '';
+    }
+  });
+
   useEffect(() => {
-    localStorage.setItem("brew-bliss-cart", JSON.stringify(cartItems));
+    localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cartItems));
   }, [cartItems]);
 
-  const addToCart = (item: MenuItem) => {
-    setCartItems((currentItems) => {
-      const existingItem = currentItems.find(
-        (cartItem) => cartItem.item.id === item.id,
-      );
+  useEffect(() => {
+    localStorage.setItem(NOTES_STORAGE_KEY, orderNotes);
+  }, [orderNotes]);
 
-      if (existingItem) {
-        return currentItems.map((cartItem) =>
-          cartItem.item.id === item.id
-            ? { ...cartItem, quantity: cartItem.quantity + 1 }
-            : cartItem,
+  const addToCart = (item: MenuItem) => {
+    if (!item.available) return;
+    setCartItems((current) => {
+      const existing = current.find((entry) => entry.item.id === item.id);
+      if (existing) {
+        return current.map((entry) =>
+          entry.item.id === item.id
+            ? { ...entry, item, quantity: Math.min(entry.quantity + 1, 50) }
+            : entry,
         );
       }
-
-      return [...currentItems, { item, quantity: 1 }];
+      return [...current, { item, quantity: 1 }];
     });
   };
 
   const increaseQuantity = (itemId: string) => {
-    setCartItems((currentItems) =>
-      currentItems.map((cartItem) =>
-        cartItem.item.id === itemId
-          ? { ...cartItem, quantity: cartItem.quantity + 1 }
-          : cartItem,
+    setCartItems((current) =>
+      current.map((entry) =>
+        entry.item.id === itemId
+          ? { ...entry, quantity: Math.min(entry.quantity + 1, 50) }
+          : entry,
       ),
     );
   };
 
   const decreaseQuantity = (itemId: string) => {
-    setCartItems((currentItems) =>
-      currentItems
-        .map((cartItem) =>
-          cartItem.item.id === itemId
-            ? { ...cartItem, quantity: cartItem.quantity - 1 }
-            : cartItem,
+    setCartItems((current) =>
+      current
+        .map((entry) =>
+          entry.item.id === itemId ? { ...entry, quantity: entry.quantity - 1 } : entry,
         )
-        .filter((cartItem) => cartItem.quantity > 0),
+        .filter((entry) => entry.quantity > 0),
     );
   };
 
   const removeFromCart = (itemId: string) => {
-    setCartItems((currentItems) =>
-      currentItems.filter((cartItem) => cartItem.item.id !== itemId),
-    );
+    setCartItems((current) => current.filter((entry) => entry.item.id !== itemId));
   };
 
-  const clearCart = () => setCartItems([]);
+  const clearCart = () => {
+    setCartItems([]);
+    setOrderNotes('');
+  };
 
-  const cartCount = cartItems.reduce(
-    (total, cartItem) => total + cartItem.quantity,
-    0,
-  );
-
+  const cartCount = cartItems.reduce((sum, entry) => sum + entry.quantity, 0);
   const cartTotal = cartItems.reduce(
-    (total, cartItem) => total + cartItem.item.price * cartItem.quantity,
+    (sum, entry) => sum + entry.item.price * entry.quantity,
     0,
   );
 
   const value = useMemo(
     () => ({
       cartItems,
+      orderNotes,
+      setOrderNotes,
       addToCart,
       increaseQuantity,
       decreaseQuantity,
@@ -109,18 +120,16 @@ export function CartProvider({ children }: { children: ReactNode }) {
       cartCount,
       cartTotal,
     }),
-    [cartItems, cartCount, cartTotal],
+    [cartItems, orderNotes, cartCount, cartTotal],
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }
 
-export function useCart() {
+export function useCart(): CartContextType {
   const context = useContext(CartContext);
-
   if (!context) {
-    throw new Error("useCart must be used within a CartProvider");
+    throw new Error('useCart must be used within a CartProvider');
   }
-
   return context;
 }

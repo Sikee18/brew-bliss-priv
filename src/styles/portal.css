@@ -1,0 +1,322 @@
+/* Shared clean UI utilities for Staff Portals (Reception & Admin) */
+
+.qr-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  padding: 0.58rem 1rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background-color 160ms ease, border-color 160ms ease, opacity 160ms ease;
+}
+
+.qr-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.qr-btn--primary {
+  background: var(--color-caramel);
+  color: #ffffff;
+}
+
+.qr-btn--primary:hover:not(:disabled) {
+  background: var(--color-caramel-hover);
+}
+
+.qr-btn--dark {
+  background: var(--color-espresso);
+  color: #ffffff;
+}
+
+.qr-btn--dark:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+.qr-btn--success {
+  background: #2e7d32;
+  color: #ffffff;
+}
+
+.qr-btn--success:hover:not(:disabled) {
+  background: #256628;
+}
+
+.qr-btn--danger {
+  background: #b71c1c;
+  color: #ffffff;
+}
+
+.qr-btn--danger:hover:not(:disabled) {
+  background: #961616;
+}
+
+.qr-btn--ghost {
+  background: #ffffff;
+  color: #3a2d25;
+  border-color: #d8cabc;
+}
+
+.qr-btn--ghost:hover:not(:disabled) {
+  background: #f5efe8;
+}
+
+.qr-btn--sm {
+  padding: 0.4rem 0.72rem;
+  font-size: 0.82rem;
+  border-radius: 8px;
+}
+
+.qr-alert {
+  padding: 0.75rem 1rem;
+  border-radius: 10px;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  border: 1px solid transparent;
+}
+
+.qr-alert--error {
+  background: #fdecec;
+  border-color: #f3c2c2;
+  color: #8f1d1d;
+}
+
+.qr-alert--warning {
+  background: #fff6e5;
+  border-color: #f1d39a;
+  color: #7c4d00;
+}
+
+.qr-alert--success {
+  background: #ebf7ed;
+  border-color: #b7dfbe;
+  color: #1f5c23;
+}
+
+.qr-alert--info {
+  background: #edf4fb;
+  border-color: #c2daf2;
+  color: #1d4c7c;
+}
+
+.qr-status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.qr-status-pill--pending { background: #fff3cd; color: #7c5800; }
+.qr-status-pill--accepted { background: #e3f2fd; color: #0d47a1; }
+.qr-status-pill--preparing { background: #f3e5f5; color: #6a1b9a; }
+.qr-status-pill--ready { background: #e8f5e9; color: #1b5e20; }
+.qr-status-pill--served { background: #eceff1; color: #37474f; }
+.qr-status-pill--rejected { background: #ffebee; color: #b71c1c; }
+
+.qr-portal-shell {
+  min-height: 100vh;
+  background: #f5f1ec;
+  color: #241914;
+}
+
+.qr-portal-topbar {
+  background: #1f1712;
+  color: #ffffff;
+  padding: 0.85rem 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.qr-portal-brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.qr-portal-brand h1 {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.qr-portal-brand span {
+  font-size: 0.78rem;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.qr-portal-topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}
+
+.qr-portal-main {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 3rem;
+}
+
+.qr-card {
+  background: #ffffff;
+  border: 1px solid #e4dad0;
+  border-radius: 16px;
+  padding: 1.25rem;
+  box-shadow: 0 4px 16px rgba(36, 25, 20, 0.04);
+}
+
+.qr-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.qr-field label {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #46372e;
+}
+
+.qr-field input,
+.qr-field select,
+.qr-field textarea {
+  width: 100%;
+  padding: 0.58rem 0.78rem;
+  border-radius: 8px;
+  border: 1px solid #d5c7b8;
+  font-family: inherit;
+  font-size: 0.93rem;
+  background: #fff;
+  color: #241914;
+}
+
+.qr-field input[type='color'] {
+  padding: 0.2rem;
+  height: 40px;
+  cursor: pointer;
+}
+
+.qr-field-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+@media (max-width: 720px) {
+  .qr-field-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.qr-login-screen {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  background: #f5f1ec;
+}
+
+.qr-login-card {
+  width: 100%;
+  max-width: 440px;
+  background: #ffffff;
+  border: 1px solid #e4dad0;
+  border-radius: 18px;
+  padding: 2rem;
+  box-shadow: 0 18px 48px rgba(36, 25, 20, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.qr-login-card h1 {
+  font-size: 1.45rem;
+  font-weight: 700;
+}
+
+.qr-login-card p {
+  font-size: 0.92rem;
+  color: #615249;
+}
+
+.qr-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.qr-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.qr-table th,
+.qr-table td {
+  text-align: left;
+  padding: 0.72rem 0.75rem;
+  border-bottom: 1px solid #ece3d9;
+}
+
+.qr-table th {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #6a594e;
+  background: #faf6f2;
+}
+
+.qr-pill-tabs {
+  display: flex;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+}
+
+.qr-pill-tab {
+  border: 1px solid #d9ccbf;
+  background: #ffffff;
+  color: #4a3b32;
+  padding: 0.45rem 0.85rem;
+  border-radius: 999px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.qr-pill-tab.is-active {
+  background: var(--color-espresso);
+  border-color: var(--color-espresso);
+  color: #ffffff;
+}
+
+.qr-demo-banner {
+  background: #fff6e5;
+  border: 1px solid #efd097;
+  color: #704500;
+  padding: 0.65rem 1rem;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  margin-bottom: 1rem;
+}
+
+.qr-empty-state {
+  text-align: center;
+  padding: 3rem 1.25rem;
+  color: #6b5c52;
+}
+
+.qr-empty-state h3 {
+  color: #2c2019;
+  margin-bottom: 0.35rem;
+}

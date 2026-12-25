@@ -1,0 +1,40 @@
+.qr-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgba(20, 14, 10, 0.56);
+  backdrop-filter: blur(2px);
+}
+
+.qr-modal-card {
+  width: 100%;
+  max-width: 440px;
+  background: #ffffff;
+  color: #241914;
+  border-radius: 16px;
+  padding: 1.5rem;
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.22);
+}
+
+.qr-modal-card h3 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+
+.qr-modal-card p {
+  color: #5e4f45;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  margin-bottom: 1.25rem;
+}
+
+.qr-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.65rem;
+}
